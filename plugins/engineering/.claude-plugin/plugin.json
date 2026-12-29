@@ -1,0 +1,5 @@
+{
+  "name": "engineering",
+  "version": "0.1.0",
+  "description": "Deliver a scoped engineering change and verify its behavior against acceptance checks."
+}

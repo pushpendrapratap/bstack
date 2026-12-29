@@ -1,0 +1,10 @@
+{
+  "name": "engineering",
+  "version": "0.1.0",
+  "description": "Deliver a scoped engineering change and verify its behavior against acceptance checks.",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Engineering Delivery",
+    "shortDescription": "Deliver a scoped engineering change and verify its behavior against acceptance checks."
+  }
+}
