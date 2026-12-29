@@ -1,0 +1,14 @@
+name: Runner check
+
+'on':
+  push:
+    branches: [codex/ci-check]
+
+permissions: {}
+
+jobs:
+  runner-check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 1
+    steps:
+      - run: echo "GitHub Actions runner started successfully"
