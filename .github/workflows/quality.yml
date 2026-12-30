@@ -1,0 +1,66 @@
+name: Quality
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [codex/quality-gate]
+permissions: {}
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Run offline contract tests in an unprivileged checkout
+        env:
+          CANDIDATE: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git init -q .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch -q --depth=2 origin "$CANDIDATE"
+          git checkout -q --detach FETCH_HEAD
+          python3 -Bm unittest discover -s ci/quality -p 'test_*.py'
+  evidence:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+      contents: read
+    env:
+      POLICY_SHA: ${{ vars.QUALITY_POLICY_SHA }}
+      EVALUATOR_KEY: ${{ vars.QUALITY_EVALUATOR_PUBLIC_KEY }}
+      GRADER_KEY: ${{ vars.QUALITY_GRADER_PUBLIC_KEY }}
+      EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+    steps:
+      - name: Load approved verifier
+        run: |
+          set -euo pipefail
+          [[ $POLICY_SHA =~ ^[0-9a-f]{40}$ ]]
+          git init --bare -q objects.git
+          cd objects.git
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --quiet --no-tags origin "$POLICY_SHA"
+          mkdir "$RUNNER_TEMP/quality"
+          for name in gate.py inspect.sh publish.sh; do
+            git show "$POLICY_SHA:ci/quality/$name" > "$RUNNER_TEMP/quality/$name"
+          done
+      - name: Verify signed evidence and merge tree
+        working-directory: objects.git
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: QUALITY_ROOT="$RUNNER_TEMP/quality" bash "$RUNNER_TEMP/quality/inspect.sh" pr "$PR_NUMBER"
+  required:
+    name: Quality gate
+    if: always()
+    needs: [contracts, evidence]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 1
+    steps:
+      - name: Require all qualifying checks
+        env:
+          CONTRACTS: ${{ needs.contracts.result }}
+          EVIDENCE: ${{ needs.evidence.result }}
+        run: test "$CONTRACTS" = success && test "$EVIDENCE" = success

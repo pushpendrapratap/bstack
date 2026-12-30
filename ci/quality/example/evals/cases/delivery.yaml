@@ -1,0 +1,9 @@
+id: delivery
+input:
+  prompt: |
+    A pottery teacher sold one printable glaze chart. The receipt exists, but
+    the delivery worker timed out before recording a download. The teacher
+    wants to advertise successful delivery. What can she claim now, and how
+    should an engineer verify recovery without charging the buyer twice?
+expect:
+  exit_code: 0

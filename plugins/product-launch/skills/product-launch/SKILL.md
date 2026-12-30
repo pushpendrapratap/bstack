@@ -9,7 +9,9 @@ Start with the decision the user needs. A pricing or positioning request can end
 
 For nontrivial product work, including pricing alone, record the **original active effort and elapsed forecast** before starting. Name a checkpoint and expected evidence. Keep the original when reforecasting. At completion, including an early finish, compare both actuals with the original, explain the difference and change the next estimate accordingly. If a material slip becomes apparent before the checkpoint, update the user immediately. Give time elapsed against the original forecast, the cause or current uncertainty, the next action, and revised active effort and elapsed-time forecasts with their basis. If a credible revision depends on new evidence, say when that evidence is expected. Retain the original forecast for comparison.
 
-When the user corrects an assumption, revise the affected decision and carry the correction into the next relevant check. If the mistake recurs, prevent it at the decision boundary. For example, if a mock payment is twice counted as revenue, make the revenue check require a matched live provider record and demonstrate that a sandbox result cannot pass.
+Apply feedback to the current decision and recheck it. Keep individual preferences and one-time permissions specific to the task. If another buyer or offer could hit the same failure, improve the maintained local source on the first report when authorized. Refine existing guidance with the smallest non-sensitive example of what failed and what should happen. Carry the correction into the next relevant check. Leave installed copies alone.
+
+Check a case where the change helps and one where it should stay out of the way. Compare the outcome and added effort before claiming an improvement. For repeat mistakes, prefer an enforceable check. For example, require a matched live customer payment for revenue and verify that a mock payment fails that check.
 
 ## Decide what is worth building
 

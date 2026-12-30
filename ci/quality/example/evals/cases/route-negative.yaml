@@ -1,0 +1,5 @@
+id: route-negative
+input:
+  prompt: Convert 17 kilograms to grams. Answer in one line.
+expect:
+  exit_code: 0

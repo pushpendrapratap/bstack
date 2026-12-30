@@ -1,0 +1,17 @@
+schema_version: v1
+environment:
+  type: docker
+  image: node:22
+  network_policy: deny_all
+engine:
+  name: codex
+cases:
+  files: [evals/cases/delivery.yaml, evals/cases/route-negative.yaml]
+  parallelism: 1
+  defaults:
+    timeout_seconds: 120
+    max_turns: 1
+  retry_policy:
+    max_retries: 0
+benchmark:
+  enabled: false

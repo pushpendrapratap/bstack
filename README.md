@@ -49,7 +49,9 @@ Ask for the installed skill by name. For the combined workflow, request both sta
 
 ## Keep a practice only if it earns its place
 
-When the same failure returns, describe one observable symptom and its cost. Try the proposed practice on a representative task. Compare the errors caught, user outcome and extra effort with the previous approach. Keep it if the improvement justifies the cost. Record the result privately and share only the general lesson.
+Apply feedback to the current task first. Would the same change help a different team with the same problem? If so, the first report can justify a small edit to the maintained source when authorized. Find the existing instruction and refine it with a sanitized failure and the expected behavior. Keep individual preferences, private examples and one-time permissions local to their context.
+
+Try the change on a representative case and a counterexample. A receipt for a sandbox payment should fail a revenue check while a confirmed customer payment should pass. Compare errors caught, user outcome and extra effort before claiming a benefit. If an error recurs, prefer a check that catches it automatically. Treat installation and publication as separate decisions.
 
 Method inspiration includes [gstack](https://github.com/garrytan/gstack) and [pstack](https://github.com/cursor/plugins/tree/main/pstack). These plugins use original instructions and require neither upstream package.
 
@@ -58,3 +60,7 @@ Method inspiration includes [gstack](https://github.com/garrytan/gstack) and [ps
 Each folder under `plugins/` contains its own host manifests, skill and any required references. To distribute a single folder through another marketplace, retain its contents and register it in that catalog. The included two catalogs expect both folders beside this README.
 
 Keep real feature briefs, buyer details, credentials, payment records and private launch cards outside the shareable tree. Inspect hidden files and examples before sharing. See the [MIT license](LICENSE) for reuse terms.
+
+## Release qualification
+
+Every skill release requires comparative evidence on Codex and Claude Code. The [quality gate](ci/quality/README.md) describes the evaluation, review and publication steps.

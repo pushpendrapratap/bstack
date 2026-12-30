@@ -1,0 +1,78 @@
+name: Approved release
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Merged pull request number
+        required: true
+        type: string
+      main:
+        description: Approved full main commit SHA
+        required: true
+        type: string
+permissions: {}
+concurrency:
+  group: bstack-release
+  cancel-in-progress: false
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 1
+    steps:
+      - name: Require the independently pinned protected controller
+        env:
+          POLICY_SHA: ${{ vars.QUALITY_POLICY_SHA }}
+        run: |
+          test "$GITHUB_REF" = refs/heads/quality-controller
+          test "$GITHUB_SHA" = "$POLICY_SHA"
+  publish:
+    needs: preflight
+    environment: bstack-release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+      statuses: read
+    env:
+      POLICY_SHA: ${{ vars.QUALITY_POLICY_SHA }}
+      EVALUATOR_KEY: ${{ vars.QUALITY_EVALUATOR_PUBLIC_KEY }}
+      GRADER_KEY: ${{ vars.QUALITY_GRADER_PUBLIC_KEY }}
+      STATUS_BOT_ID: ${{ vars.QUALITY_STATUS_BOT_ID }}
+      EXPECTED_MAIN: ${{ inputs.main }}
+      PR_NUMBER: ${{ inputs.pr }}
+    steps:
+      - name: Load approved verifier
+        run: |
+          set -euo pipefail
+          [[ $POLICY_SHA =~ ^[0-9a-f]{40}$ ]]
+          git init --bare -q objects.git
+          cd objects.git
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --quiet --no-tags origin "$POLICY_SHA"
+          mkdir "$RUNNER_TEMP/quality"
+          for name in gate.py inspect.sh publish.sh; do
+            git show "$POLICY_SHA:ci/quality/$name" > "$RUNNER_TEMP/quality/$name"
+          done
+      - name: Replay the gate on the exact merged tree
+        id: proof
+        working-directory: objects.git
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: QUALITY_ROOT="$RUNNER_TEMP/quality" bash "$RUNNER_TEMP/quality/inspect.sh" release "$PR_NUMBER"
+      - name: Mint repository-only release credential
+        id: app
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2
+        with:
+          app-id: ${{ vars.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-statuses: read
+      - name: Publish the approved notes and tag
+        working-directory: objects.git
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          HEAD_SHA: ${{ steps.proof.outputs.head }}
+          EVIDENCE_TREE: ${{ steps.proof.outputs.evidence }}
+          VERSION: ${{ steps.proof.outputs.version }}
+        run: bash "$RUNNER_TEMP/quality/publish.sh"
