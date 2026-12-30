@@ -221,22 +221,33 @@ def check_versions(old_version, version):
             "release version must increase")
 
 
+def published_baseline(base, old_version):
+    """Keep source-only Markdown changes out of the published comparison arm."""
+    release = INITIAL if old_version == "0.1.0" else oid(f"refs/tags/v{old_version}^{{commit}}")
+    require(subprocess.run(["git", "merge-base", "--is-ancestor", release, base]).returncode == 0,
+            "published version not in base history")
+    payloads, version = inventory(release)
+    require(version == old_version, "published version mismatch")
+    changes = git("diff", "--name-only", "--no-renames", "-z", release, base, "--",
+                  "plugins", ".claude-plugin", ".agents").decode().split("\0")
+    require(all(matches(r"plugins/[^/]+/skills/[^/]+/.+\.md", path) for path in changes if path),
+            "unreleased changes outside skill Markdown")
+    return release, payloads
+
+
 def verify(base, head, policy, evidence, repository, eval_key, grade_key):
     require(all(matches(OID, v) for v in (base, head, policy, evidence)), "invalid commit identity")
     require(base != head and subprocess.run(["git", "merge-base", "--is-ancestor", base, head]).returncode == 0,
             "candidate must include the current base")
-    release_payloads, old_version = inventory(base)
+    base_payloads, old_version = inventory(base)
+    release, release_payloads = published_baseline(base, old_version)
     candidate_payloads, version = inventory(head)
     skills = sorted(candidate_payloads)
-    require(release_payloads.keys() <= candidate_payloads.keys(), "removed skill needs separate migration review")
+    require(release_payloads.keys() <= base_payloads.keys() <= candidate_payloads.keys(), "removed skill needs separate migration review")
     check_versions(old_version, version)
     notes = regular(head, f"releases/v{version}.md", 65536)
     require(notes.startswith(f"# v{version}\n".encode()) and len(notes.splitlines()) > 2 and
             bool(notes.split(b"\n", 1)[1].strip()), "missing version-specific release notes")
-    release = INITIAL if old_version == "0.1.0" else oid(f"refs/tags/v{old_version}^{{commit}}")
-    require(subprocess.run(["git", "merge-base", "--is-ancestor", release, base]).returncode == 0 and
-            subprocess.run(["git", "diff", "--quiet", release, base, "--", "plugins", ".claude-plugin",
-                            ".agents"]).returncode == 0, "base differs from published plugin baseline")
     require(eval_key != grade_key, "runner and independent grader must use distinct keys")
     plan, plan_hash = signed(oid("refs/tags/quality-plan/" + head + "^{commit}"), head, "plan", "runner", eval_key)
     result, _ = signed(evidence, head, "runs", "runner", eval_key)
@@ -245,7 +256,6 @@ def verify(base, head, policy, evidence, repository, eval_key, grade_key):
                    release=release, policy=policy)
     rubric = hashlib.sha256(regular(policy, "ci/quality/rubric.md")).hexdigest()
     check_binding(plan, result, grades, binding, skills, rubric, plan_hash)
-    # The baseline equality check above covers the entire plugins subtree.
     installations = {"release": release_payloads, "candidate": candidate_payloads, "none": {}}
     totals = score(plan, result["rows"], grades["marks"], installations)
     print(json.dumps({"version": version, "baseline_version": old_version, "baseline_commit": release,

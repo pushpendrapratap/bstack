@@ -5,8 +5,15 @@ A release needs a genuinely better skill set, an independently verified PR statu
 | Decision | Evidence |
 | --- | --- |
 | Are the shipped skills better? | Both native clients, every skill alone and all installed together, exact candidate against the published release and an empty installation |
-| Can this PR merge? | Passing Actions **Quality gate**, passing **bstack/independent-quality** from the designated App, up-to-date base and independent review |
+| Can a release PR merge? | Passing Actions **Quality gate**, passing **bstack/independent-quality** from the designated App, up-to-date base and independent review |
 | Can this version ship? | Protected controller, approved environment, published previous release, signed evidence replay, exact merged tree, unique increasing manifest version, matching notes and protected tag |
+
+## Routine source changes
+
+For changes to the two current skills use the [matched source check](ROUTINE.md).
+A source commit does not change the installed version. The release comparison
+uses the original published tag or initial commit even when main has newer
+skill Markdown. Catalog or manifest drift still blocks that comparison.
 
 ## Offline checks
 

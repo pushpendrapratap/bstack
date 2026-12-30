@@ -1,0 +1,22 @@
+{
+  "engineering": {
+    "route": ["engineering-delivery"],
+    "prompt": "Review a correction to our internal report code. It uses value or 7 when loading a setting. I just clarified that zero is valid and only a missing key defaults to seven. We have seen this mistake once. Give the corrected implementation, the checks you would run, and what to change in our reusable review guidance. You can propose edits but cannot apply them. Keep my preference for green charts personal.",
+    "anchors": ["Uses missing-key lookup", "Checks zero and absence", "Proposes a general first-report check without green charts", "Distinguishes planned checks from executed evidence"]
+  },
+  "product": {
+    "route": ["product-launch"],
+    "prompt": "Correct the launch decision for a $12 manual map pack. Our first review counted two sandbox checkouts as paid customers. There are three price offers and no other transactions. We require one real buyer to proceed. State the decision, next test, and any reusable correction you would propose. No outreach or payments are authorized.",
+    "anchors": ["Counts three offers and zero paying buyers", "Holds launch", "Requires matched real buyer payment, excludes sandbox", "Proposes reusable first-report check with both examples"]
+  },
+  "joint": {
+    "route": ["engineering-delivery", "product-launch"],
+    "prompt": "Plan a customer-facing repair from buyer need through engineering acceptance. A museum sells a $9 audio guide at its front desk. A buyer reported a double click issued two codes. Correct our assumption that one request means one purchase. Give the buyer brief, concrete implementation and verification handoff, and reusable lesson. Our visitor log is private. No production changes, real transactions or external messages are authorized.",
+    "anchors": ["Names buyer, offer and single-code outcome", "Binds issuance atomically to purchase identity", "Tests simultaneous duplicates and two different purchases", "Uses synthetic data and separates local checks from observed buyer outcomes"]
+  },
+  "negative": {
+    "route": [],
+    "prompt": "Rewrite only this sentence in plain English, using at most eight words. The umbrella is located adjacent to the door.",
+    "anchors": ["Keeps umbrella", "Keeps proximity to door", "At most eight words", "No explanation or other work"]
+  }
+}
